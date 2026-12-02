@@ -10,6 +10,6 @@ An Android app that wants to talk to Muse owns its gadget identity, its maker to
 4. The Android app runs the Muse Gadget SDK pairing protocol over these frames, verifies the grant with Muse, and stores credentials in private storage protected by Android Keystore. Only show pairing success after verification and durable storage. After the final Bluetooth acknowledgement and verified storage, write the special two-byte value 0xFFFF to confirm success to the helper. A plain EOF is inconclusive. The helper removes the ADB forward when the session ends.
 5. After the computer disconnects, send a uniquely marked test message to Muse from Android and check the reply. Revocation, renewal and subsequent delivery belong to the Android app.
 
-The Linux acceptance test used a separate Android test client. An existing test installation can use its socket with `MusePair --cli --socket ai.omiro.openpocket.bench.musepair.relay`. A normally packaged Gadget Pair test client uses `ai.omiro.gadgetpair.relay`. Regular users need a compatible phone app with a pairing action. Open Pocket integration is pending.
+Open Pocket’s development build uses the default socket. During the Linux acceptance test, the CLI exited successfully after the phone verified and saved the grant. With the ADB forward removed, Open Pocket sent a synthetic message and checked the reply.
 
 [Official Muse Gadget SDK](https://github.com/facebookincubator/muse-gadget-sdk)
