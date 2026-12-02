@@ -1,0 +1,5 @@
+Original Muse Pair code is licensed under the MIT License. The macOS Bluetooth
+publisher is adapted from facebookincubator/muse-gadget-sdk PR 63 at revision
+04e557c2693edbfe486911b6072ca7a6b0f842e0. Changes include Android discovery
+defaults and bounded relay commands. See licenses/Apache-2.0.txt for its license.
+Muse Pair is an independent project. Muse and related marks belong to their owners.
