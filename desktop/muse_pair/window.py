@@ -33,7 +33,8 @@ def show(args):
                         relay.cancel()
                         break
                     await asyncio.sleep(.1)
-                await relay
+                if await relay:
+                    events.put(("status", "Paired. You can unplug the phone."))
             finally:
                 if not relay.done():
                     relay.cancel()

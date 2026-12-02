@@ -20,6 +20,14 @@ You’ll need the official Muse app signed in on your Android phone, an Android 
 4. **In the official Muse app**, open **Settings → Devices → Add a device**. Enable community gadgets if asked. Choose the matching gadget, review the access prompt and approve it. If Muse asks about Wi-Fi, choose **Use current connection**.
 5. **Back in the Android app**, wait for it to confirm pairing. Close Muse Pair and unplug. You can turn USB debugging off. Sending a test message from the Android app is a good way to check the connection.
 
+## Run from a terminal or an agent
+
+```sh
+./MusePair --cli --json
+```
+
+On Windows use `MusePair.exe --cli --json`. Each line is a JSON event. The helper exits with **0** after the phone confirms pairing, **3** when the connection closed without confirmation, or **1** on a connection error. Use `--serial TARGET` if several phones are attached. The user still approves the gadget in Muse. A successful pairing is separate from a successful test message in the Android app.
+
 You can remove the gadget later in Muse’s device settings. This is an independent project for use with the Muse Gadget SDK. Review the terms for your personal token when generating it. [SDK terms](https://gadgets.muse.ai/sdk-terms)
 
 [Troubleshooting by platform](docs/setup.md) · [Add support to an Android app](docs/phone-apps.md) · [Build from source](docs/build.md)

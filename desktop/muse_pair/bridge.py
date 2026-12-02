@@ -12,6 +12,10 @@ from . import native, linux
 SOCKET = "ai.omiro.musepair.relay"
 
 
+class PairingConfirmed(Exception):
+    """The phone verified and stored its grant."""
+
+
 def adb(args, serial=None):
     command = ["adb"] + (["-s", serial] if serial else []) + args
     try:
@@ -56,6 +60,8 @@ async def notifications(reader):
         if len(header) == 1:
             header += await reader.readexactly(1)
         size, = struct.unpack(">H", header)
+        if size == 0xffff:
+            raise PairingConfirmed
         if size > 512:
             raise ValueError("Oversize Bluetooth packet")
         yield await reader.readexactly(size)
@@ -72,11 +78,15 @@ async def run(args, platform, report=print):
         report("In Muse, open Settings → Devices → Add a device and select " + name + ".")
         if platform == "win32":
             report("Windows uses the adapter's Bluetooth name. If Muse filters it out, see docs/setup.md.")
-        async with asyncio.timeout(330):
-            if platform.startswith("linux"):
-                await linux.run(name, reader, writer, args.hci_index, report)
-            elif platform in {"darwin", "win32"}:
-                await native.run(name, reader, writer, platform, report)
-            else:
-                raise RuntimeError("Use Linux, Windows or macOS.")
+        try:
+            async with asyncio.timeout(330):
+                if platform.startswith("linux"):
+                    await linux.run(name, reader, writer, args.hci_index, report)
+                elif platform in {"darwin", "win32"}:
+                    await native.run(name, reader, writer, platform, report)
+                else:
+                    raise RuntimeError("Use Linux, Windows or macOS.")
+        except PairingConfirmed:
+            return True
     report("Phone connection closed. Check the pairing result in your Android app.")
+    return False

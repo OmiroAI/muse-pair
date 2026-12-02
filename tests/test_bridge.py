@@ -22,6 +22,11 @@ class Frames(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(await self.packets(b"\x00\x01x\x02\x00" + payload + b"\x00\x00"),
                          [b"x", payload, b""])
 
+    async def test_only_an_explicit_phone_confirmation_signals_pairing(self):
+        self.assertEqual(await self.packets(b""), [])
+        with self.assertRaises(bridge.PairingConfirmed):
+            await self.packets(b"\xff\xff")
+
     async def test_truncated_and_oversize_notifications(self):
         for partial in (b"\x00", b"\x00\x02x"):
             with self.assertRaises(asyncio.IncompleteReadError):
