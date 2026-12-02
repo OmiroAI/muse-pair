@@ -1,0 +1,41 @@
+name: Build Muse Pair
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        if: runner.os != 'Linux'
+        with:
+          python-version: '3.12'
+      - name: Install Linux build interpreter with Bluetooth and Tk
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y python3-venv python3-tk
+          /usr/bin/python3 -m venv "$RUNNER_TEMP/gadget-venv"
+          echo "$RUNNER_TEMP/gadget-venv/bin" >> "$GITHUB_PATH"
+      - uses: actions/setup-dotnet@v4
+        if: runner.os == 'Windows'
+        with:
+          dotnet-version: '8.0.x'
+      - run: python -m pip install . "pyinstaller>=6.17,<7"
+      - run: python -m unittest discover -s tests -v
+      - run: python scripts/package_desktop.py
+      - name: Smoke test packaged launcher
+        shell: bash
+        run: ./dist/MusePair/MusePair --help
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MusePair-${{ runner.os }}-${{ runner.arch }}
+          path: |
+            dist/*.tar.gz
+            dist/*.zip
+          if-no-files-found: error
