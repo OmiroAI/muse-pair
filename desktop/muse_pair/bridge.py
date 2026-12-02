@@ -34,9 +34,19 @@ async def phone(serial, socket_name):
         raise RuntimeError("ADB returned an invalid local port.")
     writer = None
     try:
-        reader, writer = await asyncio.open_connection("127.0.0.1", int(port))
+        # The phone may still be starting its foreground service when an agent connects.
         async with asyncio.timeout(8):
-            size, = struct.unpack(">H", await reader.readexactly(2))
+            for attempt in range(8):
+                reader, writer = await asyncio.open_connection("127.0.0.1", int(port))
+                try:
+                    header = await reader.readexactly(2)
+                    break
+                except asyncio.IncompleteReadError as error:
+                    writer.close()
+                    if error.partial or attempt == 7:
+                        raise RuntimeError("Start Muse pairing in your Android app, then try again.") from None
+                    await asyncio.sleep(0.25)
+            size, = struct.unpack(">H", header)
             if size != len("MuseGadget000000"):
                 raise ValueError("Invalid gadget name length")
             name = (await reader.readexactly(size)).decode("ascii")
@@ -44,7 +54,7 @@ async def phone(serial, socket_name):
                 raise ValueError("Invalid gadget name")
         yield name, reader, writer
     except asyncio.IncompleteReadError:
-        raise RuntimeError("Start Muse pairing in the Android app you want to connect, then try again.") from None
+        raise RuntimeError("The phone disconnected during the pairing exchange.") from None
     finally:
         if writer:
             writer.close()
