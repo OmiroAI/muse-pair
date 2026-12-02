@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "muse-pair"
+version = "0.1.0"
+description = "One-time desktop Bluetooth relay for pairing an Android gadget client with Muse"
+requires-python = ">=3.11"
+dependencies = ["bumble==0.0.236; sys_platform == 'linux'"]
+
+[project.scripts]
+muse-pair = "muse_pair.__main__:main"
+
+[tool.setuptools]
+package-dir = {"" = "desktop"}
+packages = ["muse_pair"]
