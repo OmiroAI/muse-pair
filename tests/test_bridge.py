@@ -27,6 +27,16 @@ class Frames(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(bridge.PairingConfirmed):
             await self.packets(b"\xff\xff")
 
+    async def test_phone_can_retry_then_confirm_after_disconnect(self):
+        reader = asyncio.StreamReader()
+        reader.feed_data(b"\x00\x00\x00\x02ok\xff\xff")
+        reader.feed_eof()
+        packets = bridge.notifications(reader)
+        self.assertEqual(await anext(packets), b"")
+        self.assertEqual(await anext(packets), b"ok")
+        with self.assertRaises(bridge.PairingConfirmed):
+            await anext(packets)
+
     async def test_truncated_and_oversize_notifications(self):
         for partial in (b"\x00", b"\x00\x02x"):
             with self.assertRaises(asyncio.IncompleteReadError):

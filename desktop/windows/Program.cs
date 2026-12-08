@@ -11,7 +11,19 @@ internal static class Program
     static readonly Guid TxId = new("d75dc4ca-7b2b-4e9c-8f0a-1d2e3f4a5b6c");
     static readonly object Gate = new();
     static string? central;
+    static long generation;
     static bool closing;
+    // GATT can stay advertised while the phone verifies the grant or starts a new exchange.
+    static void ResetCentral()
+    {
+        lock (Gate)
+        {
+            if (central == null) return;
+            central = null;
+            generation++;
+            Emit(new { @event = "disconnect" });
+        }
+    }
     static void Emit(object value)
     {
         lock (Gate) { Console.WriteLine(JsonSerializer.Serialize(value)); Console.Out.Flush(); }
@@ -41,8 +53,7 @@ internal static class Program
                 {
                     if (central != null && !sender.SubscribedClients.Any(c => c.Session.DeviceId.Id == central))
                     {
-                        central = null;
-                        Emit(new { @event = "disconnect" });
+                        ResetCentral();
                     }
                 }
             };
@@ -59,18 +70,38 @@ internal static class Program
                 if (line.Length > 2048) throw new InvalidDataException();
                 using var msg = JsonDocument.Parse(line);
                 var op = msg.RootElement.GetProperty("op").GetString();
-                if (op is "stop" or "disconnect") break;
+                if (op == "stop") break;
+                if (op == "disconnect")
+                {
+                    ResetCentral();
+                    continue;
+                }
                 if (op != "notify") throw new InvalidDataException();
                 var packet = msg.RootElement.GetProperty("data").GetBytesFromBase64();
                 if (packet.Length is 0 or > 512) throw new InvalidDataException();
                 string? id;
-                lock (Gate) id = central;
+                long exchange;
+                lock (Gate) { id = central; exchange = generation; }
+                if (id == null) continue;
                 var client = tx.Characteristic.SubscribedClients.FirstOrDefault(c => c.Session.DeviceId.Id == id);
-                if (client == null) throw new InvalidOperationException();
+                if (client == null) continue;
                 using var writer = new DataWriter();
                 writer.WriteBytes(packet);
                 var sent = await tx.Characteristic.NotifyValueAsync(writer.DetachBuffer(), client);
-                if (sent.Status != GattCommunicationStatus.Success) throw new IOException();
+                if (sent.Status != GattCommunicationStatus.Success)
+                {
+                    lock (Gate)
+                    {
+                        if (generation != exchange) continue;
+                        if (sent.Status == GattCommunicationStatus.Unreachable ||
+                            !tx.Characteristic.SubscribedClients.Any(c => c.Session.DeviceId.Id == id))
+                        {
+                            ResetCentral();
+                            continue;
+                        }
+                    }
+                    throw new IOException();
+                }
             }
             return 0;
         }
