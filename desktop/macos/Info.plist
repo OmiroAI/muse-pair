@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleName</key><string>Muse Pair Bluetooth</string>
+<key>CFBundleExecutable</key><string>GadgetRadio</string>
+<key>CFBundleIdentifier</key><string>ai.omiro.musepair.radio</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleVersion</key><string>1</string>
+<key>NSBluetoothAlwaysUsageDescription</key><string>Advertise your phone's gadget for one-time pairing in Muse.</string>
+<key>NSBluetoothPeripheralUsageDescription</key><string>Let Muse find and pair with your phone.</string>
+</dict></plist>

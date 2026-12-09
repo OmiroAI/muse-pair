@@ -1,0 +1,7 @@
+{
+  "profile": "python",
+  "reviewers": [
+    "kubja"
+  ],
+  "qa_scope": "offline relay framing, handshake and cleanup; native builds and physical pairing verified separately"
+}
