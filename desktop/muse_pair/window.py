@@ -3,6 +3,7 @@ import asyncio
 import queue
 import sys
 import threading
+import webbrowser
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 
@@ -15,14 +16,29 @@ def show(args):
     panel = ttk.Frame(window, padding=20)
     panel.pack(fill="both", expand=True)
     ttk.Label(panel, text="Pair your phone with Muse", font=("TkDefaultFont", 16, "bold")).pack(anchor="w")
-    ttk.Label(panel, text="Enter your personal token from the Muse Gadgets portal. To use the USB relay instead, clear the checkbox and start pairing in your Android app.",
+    ttk.Label(panel, text="Meta’s Gadget SDK uses Bluetooth so you can approve a nearby gadget in Muse. This computer acts as the gadget once. After setup, your phone sends notes over the internet.",
               wraplength=408, justify="left").pack(anchor="w", pady=(10, 14))
     desktop = tk.BooleanVar(value=True)
-    sdk = ttk.Entry(panel, show="•", width=46)
+    credentials = ttk.Frame(panel)
+    sdk = ttk.Entry(credentials, show="•", width=46)
     mode = ttk.Checkbutton(panel, text="Pair on this computer without USB", variable=desktop)
     mode.pack(anchor="w")
-    ttk.Label(panel, text="Personal Gadget SDK token for desktop pairing").pack(anchor="w")
+    credentials.pack(anchor="w")
+    ttk.Label(credentials, text="Personal Gadget SDK token for desktop pairing").pack(anchor="w")
+    ttk.Button(credentials, text="Open Muse token portal", command=lambda: webbrowser.open(
+        "https://gadgets.muse.ai/settings/sdk-tokens")).pack(anchor="w")
     sdk.pack(anchor="w", pady=(0, 8))
+    steps = ttk.Label(panel, wraplength=408, justify="left")
+    steps.pack(anchor="w")
+    def update_method():
+        if desktop.get():
+            credentials.pack(before=steps, anchor="w")
+            steps.config(text="1. Create a personal Gadget SDK token in the portal and paste it above.\n2. Choose Start pairing. In Muse on your signed-in device, open Settings → Devices → Add a device and approve the matching name.")
+        else:
+            credentials.pack_forget()
+            steps.config(text="1. Connect your phone with a USB data cable and allow USB debugging.\n2. Start USB pairing in Open Pocket, then choose Start pairing here.")
+    mode.config(command=update_method)
+    update_method()
     result = None
     status = tk.StringVar(value="Ready to connect.")
     ttk.Label(panel, textvariable=status, wraplength=408, justify="left").pack(anchor="w", pady=(0, 16))
@@ -96,7 +112,7 @@ def show(args):
             elif kind == "token":
                 result = value
                 sdk.delete(0, "end")
-                status.set("Approved. Anyone with this pairing token can connect to your Muse. Keep it private.")
+                status.set("Approved. Transfer the file or pairing token privately to your phone. In Open Pocket, choose Import pairing file or paste the token and tap Connect to Muse.")
                 copy_button.pack(anchor="w")
                 save_button.pack(anchor="w")
             else:
