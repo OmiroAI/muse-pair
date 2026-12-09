@@ -7,7 +7,7 @@ name = "muse-pair"
 version = "0.1.0"
 description = "One-time desktop Bluetooth relay for pairing an Android gadget client with Muse"
 requires-python = ">=3.11"
-dependencies = ["bumble==0.0.236; sys_platform == 'linux'"]
+dependencies = ["musegadget @ git+https://github.com/facebookincubator/muse-gadget-sdk.git@e1daf8d6da2065692204311d57d9ac4bab690e97#subdirectory=linux", "bumble==0.0.236; sys_platform == 'linux'"]
 
 [project.scripts]
 muse-pair = "muse_pair.__main__:main"

@@ -4,13 +4,11 @@ Muse Pair lets an Android app connect to your personal Muse using a nearby compu
 
 ## Why use a computer?
 
-Imagine you want a recording app to send a transcript to the Muse you already talk to. Muse adds gadgets by looking for a nearby Bluetooth device. When both apps are on the same phone, the computer can provide that nearby Bluetooth signal. You still choose what to approve in the official Muse app. The recording app receives and keeps its own credentials on the phone.
+Imagine you want a recording app to send a transcript to the Muse you already talk to. Muse adds gadgets by looking for a nearby Bluetooth device. When both apps are on the same phone, the computer can provide that nearby Bluetooth signal. You still choose what to approve in the official Muse app. Import the approved gadget into your recording app so it can reach Muse after the computer closes.
 
 ### Does pairing require USB debugging?
 
-The current helper uses Android Debug Bridge (ADB) to relay pairing messages between the computer and the Android app. The app creates its gadget identity, verifies the grant from Muse and saves it on the phone. USB debugging is needed for this USB setup only. Later messages to Muse work with debugging turned off.
-
-Muse Pair currently has no desktop-only pairing or file import. A desktop-only flow would need the helper to create the identity and obtain the grant, and the receiving app to import and verify them. A file or Base64 string containing the grant would carry reusable credentials. Base64 alone provides no protection.
+Desktop pairing works without a USB cable or Android debugging. Muse Pair creates a gadget identity and gives you a pairing token to import on the phone. The USB relay is available for apps that handle pairing themselves.
 
 ## Can I use it today?
 
@@ -18,14 +16,23 @@ A development build of Open Pocket paired from a Pixel using the Linux CLI. Afte
 
 ## How to pair a compatible app
 
-You’ll need the official Muse app signed in on your Android phone, an Android app that supports Muse Pair, a USB data cable, and a trusted computer with Bluetooth.
+You’ll need the official Muse app signed in on your Android phone, an Android app that supports Muse Pair, and a trusted computer with Bluetooth.
 
 > [!WARNING]
 > **Linux requires exclusive access to the Bluetooth adapter used for pairing.** If you free your computer’s usual adapter for Muse Pair, devices using it will disconnect, including Bluetooth keyboards, mice and headphones. Use a spare USB Bluetooth adapter to keep those devices connected, or switch to wired input first. Muse Pair requires an idle adapter and leaves a busy adapter alone. To select a spare adapter, run `./MusePair --cli --hci-index N` with its controller index.
 
+1. Open Muse Pair on your computer, leave **Pair on this computer without USB** selected, and enter your [personal Gadget SDK token](https://gadgets.muse.ai/settings/sdk-tokens).
+2. Choose **Start pairing**. In the official Muse app, open **Settings → Devices → Add a device**. Compare the name and approve the gadget.
+3. Choose **Copy pairing token** or **Save to file**. Anyone with the pairing token can connect to your Muse. Keep it private and hand it to a single app installation.
+4. In a version of Open Pocket that supports imports, open **Settings → Agent → Muse**. Paste the pairing token and choose **Continue**, or choose **Import pairing file**. Open Pocket verifies it with Muse and sets up its side chat.
+
+For a terminal-only handoff, use `./MusePair --cli --save-token open-pocket.musepair`. Enter your personal SDK token at the hidden prompt. Choose a new filename.
+
+### USB relay for apps without import
+
 1. **On your computer**, download the artifact for your OS from a successful **Build Muse Pair** run, extract it, and open **MusePair** (`MusePair.exe` on Windows). Install Android Platform Tools and put its `adb` command on your PATH. [Desktop builds](https://github.com/OmiroAI/muse-pair/actions/workflows/build.yml) · [Android Platform Tools](https://developer.android.com/tools/releases/platform-tools)
 2. **On your phone**, enable USB debugging, plug it in, and approve the computer when Android asks. In the app you want to connect, start Muse pairing. In the Open Pocket development build, go to **Settings → Connect Muse**, copy your personal Gadget SDK token from the Muse Gadgets portal, then choose **Paste SDK token → Start pairing**. [Muse Gadgets portal](https://gadgets.muse.ai/settings/sdk-tokens)
-3. **In Muse Pair on the computer**, choose **Connect phone**. It shows the gadget name to look for.
+3. **In Muse Pair on the computer**, clear **Pair on this computer without USB** and choose **Start pairing**. It shows the gadget name to look for.
 4. **In the official Muse app**, open **Settings → Devices → Add a device**. Enable community gadgets if asked. Choose the matching gadget, review the access prompt and approve it. If Muse asks about Wi-Fi, choose **Use current connection**.
 5. **Back in the Android app**, wait for it to confirm pairing. Close Muse Pair and unplug. You can turn USB debugging off. In Open Pocket, tap **Send test message**. **Your Muse replied to the test** confirms that Open Pocket reached your personal Muse without the computer.
 

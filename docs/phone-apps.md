@@ -1,6 +1,10 @@
 # Supporting Muse Pair in an Android app
 
-An Android app that wants to talk to Muse owns its gadget identity, its maker token and the grant Muse issues. Muse Pair supplies a nearby Bluetooth radio for the official Muse app to discover. It exits after setup. There is no desktop credential to copy back to Android.
+An Android app that wants to talk to Muse owns its gadget identity, its maker token and the grant Muse issues. Muse Pair supplies a nearby Bluetooth radio for the official Muse app to discover. It exits after setup. In USB relay mode the phone owns the credentials throughout setup.
+
+## Desktop pairing token
+
+The desktop helper can also run the SDK controller itself. It exports `musepair1.` followed by unpadded Base64URL of UTF-8 JSON. The file contains the same token with a trailing newline. The payload contains `identity.mac`, `sdk_token_reported`, and `credentials` with `access_token`, `refresh_token`, `username`, `token_type` and `access_token_saved_at` (Unix seconds). The phone derives the original homelink node ID from the MAC, verifies access against the official Muse API and stores the accepted state. The maker token stays on the desktop. Use one recipient because refresh can rotate the grant.
 
 ## Local relay protocol
 
