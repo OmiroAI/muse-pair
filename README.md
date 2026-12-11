@@ -22,7 +22,8 @@ You’ll need the official Muse app signed in on your Android phone, an Android 
 > **Linux requires exclusive access to the Bluetooth adapter used for pairing.** If you free your computer’s usual adapter for Muse Pair, devices using it will disconnect, including Bluetooth keyboards, mice and headphones. Use a spare USB Bluetooth adapter to keep those devices connected, or switch to wired input first. Muse Pair requires an idle adapter and leaves a busy adapter alone. To select a spare adapter, run `./MusePair --cli --hci-index N` with its controller index.
 
 1. Download the [desktop build for your computer](https://github.com/OmiroAI/muse-pair/actions/workflows/build.yml), extract it, open MusePair, leave **Pair on this computer without USB** selected, and enter your [personal Gadget SDK token](https://gadgets.muse.ai/settings/sdk-tokens).
-2. Choose **Start pairing**. In the official Muse app, open **Settings → Devices → Add a device**. Compare the name and approve the gadget.
+   This token authorizes the helper to set up a gadget. Enter it on the computer. The separate pairing token you export after approval carries the approved gadget credentials to your phone.
+2. Choose **Start pairing**. In the official Muse app, open **Settings → Devices → Add a device** and enable community gadgets if prompted. Select the name shown in Muse Pair, review the requested access and approve it. If asked about Wi-Fi, choose **Use current connection**.
 3. Choose **Copy pairing token** or **Save to file**. Anyone with the pairing token can connect to your Muse. Keep it private and hand it to a single app installation.
 4. In a version of Open Pocket that supports imports, open **Settings → Agent → Muse**. Paste the pairing token and choose **Connect to Muse**, or choose **Import pairing file**. Open Pocket verifies it with Muse and sets up its side chat.
 

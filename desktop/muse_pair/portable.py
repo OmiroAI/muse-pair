@@ -25,7 +25,7 @@ def save_token(path, token):
         out.write(token + "\n")
 
 
-async def pair(sdk, platform, index, report):
+async def pair(sdk, platform, index, report, show_name=None):
     from musegadget.ble_setup import ProvisionFailed, SetupController
     from musegadget.identity import Identity, generate_mac
     from musegadget.muse_api import fetch_vms_with_status, api_root
@@ -100,6 +100,8 @@ async def pair(sdk, platform, index, report):
 
     controller = SetupController(pairing=session, identity=identity, version="0.1", transport=radio,
                                  network=Network(), provision=provision, on_complete=finish)
+    if show_name:
+        show_name(identity.ble_name)
     report("In Muse, open Settings → Devices → Add a device. Choose " + identity.ble_name + " and approve.")
     controller.start()
     try:

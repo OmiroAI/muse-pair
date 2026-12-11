@@ -40,6 +40,8 @@ def show(args):
     mode.config(command=update_method)
     update_method()
     result = None
+    gadget = tk.StringVar()
+    ttk.Label(panel, textvariable=gadget).pack(anchor="w")
     status = tk.StringVar(value="Ready to connect.")
     ttk.Label(panel, textvariable=status, wraplength=408, justify="left").pack(anchor="w", pady=(0, 16))
     events = queue.Queue()
@@ -52,7 +54,9 @@ def show(args):
             from .portable import pair
             def report(s):
                 events.put(("status", s))
-            action = pair(maker_token, sys.platform, args.hci_index, report) if on_desktop else run(args, sys.platform, report)
+            def show_name(name):
+                events.put(("gadget", name))
+            action = pair(maker_token, sys.platform, args.hci_index, report, show_name) if on_desktop else run(args, sys.platform, report)
             relay = asyncio.create_task(action)
             try:
                 while not relay.done():
@@ -107,7 +111,9 @@ def show(args):
         nonlocal result
         while not events.empty():
             kind, value = events.get_nowait()
-            if kind == "status":
+            if kind == "gadget":
+                gadget.set("Choose in Muse: " + value)
+            elif kind == "status":
                 status.set(value)
             elif kind == "token":
                 result = value
@@ -116,6 +122,7 @@ def show(args):
                 copy_button.pack(anchor="w")
                 save_button.pack(anchor="w")
             else:
+                gadget.set("")
                 if closing:
                     window.destroy()
                     return
