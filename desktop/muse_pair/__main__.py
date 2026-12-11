@@ -15,7 +15,10 @@ def main():
     modes.add_argument("--cli", action="store_true", help="Run in a terminal")
     modes.add_argument("--gui", action="store_true", help="Show the desktop pairing window")
     parser.add_argument("--json", action="store_true", help="Emit newline-delimited JSON events for automation")
+    parser.add_argument("--save-token", metavar="NEW_FILE", help="Pair on this computer and save the pairing token without ADB")
     args = parser.parse_args()
+    if args.save_token and args.gui:
+        parser.error("--save-token is a terminal option")
     if args.gui and args.json:
         parser.error("--json requires terminal mode")
     def emit(event, message):
@@ -31,6 +34,16 @@ def main():
         if args.gui:
             from muse_pair.window import show
             show(args)
+        elif args.save_token:
+            from pathlib import Path
+            from getpass import getpass
+            from .portable import pair, save_token
+            if Path(args.save_token).exists():
+                raise RuntimeError("Choose a new file for the pairing token.")
+            token = asyncio.run(pair(getpass("Personal Gadget SDK token: "), sys.platform, args.hci_index,
+                                     lambda msg: emit("progress", msg)))
+            save_token(args.save_token, token)
+            emit("paired", "Pairing file saved. Import it in Open Pocket. Keep it private.")
         else:
             paired = asyncio.run(run(args, sys.platform, lambda msg: emit("progress", msg)))
             if not paired:
