@@ -2,6 +2,7 @@
 
 | What you see | What to check |
 | --- | --- |
+| Several gadgets appear during desktop pairing | Match the name displayed in the desktop window to the entry in Muse before approving. Cancel if you cannot identify the matching gadget. |
 | The helper cannot reach the phone | Unlock the phone, use a USB data cable, enable USB debugging and accept the authorization prompt. Run `adb devices` in a terminal. If it reports multiple devices, start MusePair with `--cli --serial TARGET`. |
 | The helper connects, then asks you to start pairing | Open the Android app you want to connect and start its Muse pairing flow. An app must implement the [phone-side protocol](phone-apps.md) before the helper can connect to it. |
 | The gadget never appears in Muse | Open the official Muse app’s **Settings → Devices → Add a device**. Allow nearby devices and location if requested. Keep the computer nearby and the helper open. |
